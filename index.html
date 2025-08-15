@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康调理案例展示</title>
+    <style>
+        /* 颜色和间距变量 */
+        :root {
+            --primary-color: #6c63ff;
+            --secondary-color: #8a5cf8;
+            --text-color: #333;
+            --background-color: #f5f5f5;
+            --card-background: #fff;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --gradient-primary: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 2rem;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--spacing-lg) var(--spacing-md);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 2vw + 1rem, 2.25rem);
+        }
+
+        .subtitle {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg) var(--spacing-md);
+        }
+
+        .case {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: var(--spacing-lg);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .case:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .case-header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-color: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .patient-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: var(--spacing-md);
+            border: 4px solid #6c63ff;
+            background: linear-gradient(135deg, #6c63ff 0%, #8a5cf8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .patient-info h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .patient-info p {
+            margin: 0.25rem 0 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .case-content {
+            padding: var(--spacing-md);
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            padding: var(--spacing-md);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--primary-color);
+            border-top: 2px solid #e8ebff;
+        }
+
+        .summary-box p {
+            margin: 0;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .improvement-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .improvement-item {
+            background-color: #fafafa;
+            padding: var(--spacing-md);
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .improvement-item:hover {
+            background-color: #f0f4ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .metric {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .change {
+            display: block;
+            margin-top: var(--spacing-sm);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .change.positive { 
+            color: #10b981; 
+        }
+        .change.negative { 
+            color: #ef4444; 
+        }
+
+        @media (max-width: 768px) {
+            .improvement-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .case-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .patient-photo {
+                margin-right: 0;
+                margin-bottom: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>健康调理案例展示</h1>
+        <p class="subtitle">真实分享 · 健康改变</p>
+    </header>
+    <main id="cases-container"></main>
+
+    <script>
+        const casesData = [
+            {
+                name: "李女士",
+                age: 28,
+                city: "上海",
+                photo: "李",
+                condition: "内分泌失调",
+                summary: "长期工作压力大导致月经紊乱，通过营养调理、规律作息和适度运动，配合心理疏导，3个月后月经周期恢复正常，6个月后在自然状态下成功怀孕。体重从58kg减至53kg，整体精神状态明显改善，皮肤状态也变得更加健康有光泽。",
+                improvements: [
+                    { metric: "月经规律度", change: "从紊乱到规律并成功怀孕", type: "positive" },
+                    { metric: "体重", change: "58kg → 53kg (-5kg)", type: "positive" },
+                    { metric: "备孕状态", change: "自然受孕成功", type: "positive" },
+                    { metric: "皮肤状态", change: "明显改善，更加健康有光泽", type: "positive" }
+                ]
+            },
+            {
+                name: "王先生",
+                age: 45,
+                city: "北京",
+                photo: "王",
+                condition: "代谢综合征",
+                summary: "长期应酬饮酒、高热量饮食导致腹部脂肪堆积严重，腰围达到102cm。通过调整饮食习惯，控制饮酒，增加有氧运动，同时改善睡眠质量，2个月后腰围减少8cm，体脂率下降，整体精神状态焕然一新，工作效率也明显提升。",
+                improvements: [
+                    { metric: "腰围", change: "102cm → 94cm (-8cm)", type: "positive" },
+                    { metric: "腹部脂肪", change: "明显减少，体型更加匀称", type: "positive" },
+                    { metric: "精神状态", change: "精力充沛，工作效率提升", type: "positive" },
+                    { metric: "饮食习惯", change: "从暴饮暴食到规律健康饮食", type: "positive" }
+                ]
+            },
+            {
+                name: "张女士",
+                age: 35,
+                city: "广州",
+                photo: "张",
+                condition: "高尿酸血症",
+                summary: "长期大量饮用含糖饮料和不良饮食习惯导致尿酸值高达650μmol/L，频繁出现关节疼痛。通过全面饮食调整，戒除含糖饮料，增加水分摄入，配合碱性食物调理，3个月后尿酸值降至380μmol/L，关节疼痛完全消失，生活质量显著提高。",
+                improvements: [
+                    { metric: "尿酸值", change: "650 → 380μmol/L (大幅下降)", type: "positive" },
+                    { metric: "关节疼痛", change: "完全缓解，活动自如", type: "positive" },
+                    { metric: "饮料习惯", change: "完全戒除含糖饮料，改为健康饮水", type: "positive" },
+                    { metric: "生活质量", change: "疼痛消失，活动能力恢复正常", type: "positive" }
+                ]
+            },
+            {
+                name: "陈女士",
+                age: 27,
+                city: "深圳",
+                photo: "陈",
+                condition: "多囊卵巢综合征 & 肥胖调理",
+                summary: "患有多囊卵巢综合征合并肥胖问题，体重75kg，月经周期严重紊乱。通过6个月的系统调理方案，包括科学减重、营养配餐、运动计划和压力管理，体重成功减至63kg，月经周期从紊乱状态转变为规律稳定（28-32天），激素水平明显改善，最终在自然状态下成功怀孕。整个调理过程中注重生活方式的全面改善，建立了健康的饮食和运动习惯。",
+                improvements: [
+                    { metric: "体重", change: "75kg → 63kg (-12kg)", type: "positive" },
+                    { metric: "月经周期", change: "从紊乱到规律稳定 (28-32天)", type: "positive" },
+                    { metric: "激素水平", change: "LH/FSH比值明显改善，卵巢功能恢复", type: "positive" },
+                    { metric: "怀孕结果", change: "自然受孕成功，孕期状态良好", type: "positive" }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('cases-container');
+
+        casesData.forEach(c => {
+            const caseEl = document.createElement('article');
+            caseEl.className = 'case';
+            caseEl.innerHTML = `
+                <div class="case-header">
+                    <div class="patient-photo">${c.photo}</div>
+                    <div class="patient-info">
+                        <h2>${c.name}</h2>
+                        <p>${c.age}岁 · ${c.city} · ${c.condition}</p>
+                    </div>
+                </div>
+                <div class="case-content">
+                    <div class="summary-box">
+                        <p>${c.summary}</p>
+                    </div>
+                    <div class="improvement-list">
+                        ${c.improvements.map(impr => `
+                            <div class="improvement-item">
+                                <div class="metric">${impr.metric}</div>
+                                <span class="change ${impr.type}">${impr.change}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            container.appendChild(caseEl);
+        });
+    </script>
+</body>
+</html>
